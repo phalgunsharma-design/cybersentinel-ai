@@ -1,0 +1,21 @@
+# Environment & Secrets
+.env
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Generated runtime artifacts (keep folder placeholders)
+vectorstore/*
+!vectorstore/.gitkeep
+reports/*.pdf
+reports/*.csv
+!reports/.gitkeep
+
+# IDE & OS
+.vscode/
+.DS_Store
+Thumbs.db
