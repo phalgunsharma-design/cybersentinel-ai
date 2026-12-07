@@ -1,107 +1,128 @@
-# 🛡️ CyberSentinel AI — Cyber Threat Intelligence & Log Analysis Assistant
+🛡️ AI-Powered Cyber Threat Intelligence & Log Analysis Assistant
 
-An end-to-end, defensive AI-powered cybersecurity analytics platform built with **Python**, **Pandas**, **Scikit-learn**, **LangChain**, **LangGraph**, **ChromaDB**, **Hugging Face Sentence-Transformers**, and **Streamlit**.
+An AI-powered, defensive cybersecurity analytics platform that combines network log analysis, machine-learning anomaly detection, Retrieval-Augmented Generation (RAG) and LLM-based reasoning to help analysts understand suspicious traffic and produce structured incident reports.
 
-> **Defensive & Educational Use Notice:** This platform is designed strictly for defensive cybersecurity research, SOC analyst education, and portfolio demonstration using synthetic or authorized sanitized logs. It performs no offensive scanning, exploitation, or automated actions against external systems.
+⚠️ Defensive & educational use only. This project uses simulated or authorized, sanitized network logs. It contains no offensive capabilities, exploitation, unauthorized scanning, or automated actions against external systems.
 
----
+Built as a project for the Samsung Innovation Campus program.
 
-## 1. Problem Statement
+📌 Table of Contents
+Introduction
+Problem Statement
+Proposed Solution
+Features
+Technology Stack
+System Architecture
+RAG Workflow
+Machine Learning Methodology
+Project Structure
+Installation
+API Key Configuration
+Running the Application
+Testing the Features
+Screenshots
+Limitations
+Future Enhancements
+License & Disclaimer
+📖 Introduction
 
-Security Operations Center (SOC) analysts and cybersecurity learners frequently face two parallel challenges:
-1. **High-volume network telemetry** (flow logs) where subtle reconnaissance scans, unexpected outbound transfers, or non-standard port beacons are buried among thousands of normal connections.
-2. **Fragmented threat intelligence documentation** (PDF advisories, playbooks, and protocol references) that must be manually cross-referenced during incident triage.
+Security analysts deal with huge volumes of network traffic and scattered threat documentation. This project brings both together in one Streamlit-based SOC-style dashboard: upload flow logs, detect unusual behavior with machine learning, ask questions in natural language, and generate a structured incident report grounded in the evidence and in your own threat-intelligence documents.
 
-Without automated anomaly scoring, contextual retrieval, and structured reporting, incident triage becomes slow, inconsistent, and difficult to document.
+❗ Problem Statement
+Network flow logs are large and noisy; manually spotting unusual patterns is slow and error-prone.
+Threat-intelligence knowledge lives in PDFs and documents that are hard to search quickly during an investigation.
+Raw anomaly scores are hard to interpret and are often mistaken for confirmed threats.
+Writing incident reports by hand is time-consuming and inconsistent.
+💡 Proposed Solution
 
-## 2. Proposed Solution
+A modular platform that:
 
-**CyberSentinel AI** unifies three layers into a cohesive dark-navy SOC dashboard:
-- **Statistical & ML Telemetry Engine:** Cleans uploaded CSV network logs with **Pandas**, computes traffic statistics, and detects statistical outliers using **Scikit-learn Isolation Forest** — clearly distinguishing model-generated anomaly scores from confirmed security threats.
-- **RAG Threat Intelligence Engine:** Extracts text from cybersecurity PDFs using **PyPDF**, chunks passages with **LangChain Text Splitters**, generates embeddings via **Hugging Face (`all-MiniLM-L6-v2`)**, and stores/queries vectors in **ChromaDB** with document and page citations.
-- **Agentic GenAI Workflow & Reporting:** Uses **LangGraph** and **Pydantic** to run a 6-stage investigation pipeline powered by **Groq** or **Google Gemini** (with a graceful offline deterministic fallback when no API key is configured), producing downloadable **PDF** and **CSV** incident reports.
+Validates and cleans uploaded network flow data.
+Flags unusual flows using an Isolation Forest model.
+Retrieves relevant passages from uploaded cybersecurity documents using RAG (ChromaDB + sentence-transformers).
+Uses an LLM (Groq or Gemini) to explain findings, clearly separating observed facts, model-generated assessments and general cybersecurity knowledge.
+Generates structured incident reports exportable as PDF or CSV.
 
----
+Important: An anomaly score is a statistical signal, not confirmation of a security threat. All flagged flows require analyst review.
 
-## 3. Core Features
+✨ Features
+Module	Description
+Network Log Analyzer	Upload CSV flow data, validate fields, handle missing values, preview and summarize the dataset
+Anomaly Detection	Isolation Forest scoring with adjustable settings; anomalies clearly labeled as model output
+Dashboard	Total flows, flagged anomalies, protocol distribution, traffic over time, source/destination distribution, anomaly score distribution, suspicious traffic trends
+Threat Intelligence KB (RAG)	Upload PDFs, chunk, embed, store in ChromaDB, semantic search with document name and page citations
+AI Cybersecurity Chatbot	Conversational assistant combining analysis results, ML output and retrieved knowledge
+Incident Reports	Structured reports (ID, timestamp, summary, anomalies, risk level, evidence, references, defensive steps) exportable to PDF/CSV
+Investigation Workflow	Staged pipeline: validation → analysis → anomaly detection → retrieval → LLM explanation → report
 
-1. **Overview Dashboard:** Real-time SOC KPI cards, traffic volume over time, protocol distribution, anomaly score distribution, suspicious traffic trends, and top triage queue.
-2. **Network Log Analyzer:** Upload custom CSV network flow logs (with flexible column alias mapping), inspect validation errors/warnings, view Pandas cleaning metrics, explore top IPs/ports, and detect multi-port fan-out sources.
-3. **ML Anomaly Detection:** Interactive Isolation Forest tuning (`contamination`, `n_estimators`), normalized `0–1` anomaly scores, severity triage tiers (`High`, `Medium`, `Low`, `Baseline`), per-flow statistical explanations, and 70/30 stratified train/test evaluation metrics when ground-truth labels exist.
-4. **Threat Intelligence Knowledge Base (RAG):** Upload `.pdf`, `.txt`, or `.md` cybersecurity references, inspect indexed chunk/page coverage in ChromaDB, and perform semantic search with exact page citations.
-5. **AI Cybersecurity Chatbot:** Conversational SOC assistant grounded in observed telemetry, ML anomaly results, and retrieved documents—never fabricating evidence and explicitly separating observed facts from model assessments.
-6. **6-Stage LangGraph Investigation & Incident Reports:** Automated end-to-end investigation generating Pydantic-validated incident reports exportable as **PDF** and **CSV**.
+Design principles
 
----
+✅ Never fabricates evidence — answers are grounded in data and retrieved sources
+✅ Separates observed facts, model assessments and general knowledge
+✅ Non-LLM features keep working even without an API key
+✅ No hardcoded secrets; keys are loaded from environment variables
+🧰 Technology Stack
+Area	Tools
+Data analysis	Pandas, NumPy
+Visualization	Matplotlib, Seaborn
+Machine learning	Scikit-learn (Isolation Forest, train/test split, evaluation metrics)
+Generative AI	LangChain, LangGraph, Groq API / Google Gemini API, Pydantic
+RAG	ChromaDB, Hugging Face sentence-transformers, PyPDF, LangChain text splitters
+Frontend	Streamlit
+🏗️ System Architecture
+                ┌──────────────────────────────────────┐
+                │          Streamlit Frontend          │
+                │  (SOC-style dashboard, 7 sections)   │
+                └───────────────┬──────────────────────┘
+                                │
+                ┌───────────────▼──────────────────────┐
+                │   Investigation Workflow (LangGraph) │
+                │  Pydantic-structured stage outputs   │
+                └──┬─────────┬───────────┬──────────┬──┘
+                   │         │           │          │
+          ┌────────▼───┐ ┌───▼─────┐ ┌───▼──────┐ ┌─▼────────────┐
+          │ Data Loader│ │ Anomaly │ │   RAG    │ │ LLM Assistant│
+          │ + Preproc. │ │Detector │ │ Pipeline │ │ (Groq/Gemini)│
+          │  (Pandas)  │ │(IsoFrst)│ │(ChromaDB)│ │              │
+          └────────────┘ └─────────┘ └──────────┘ └──────────────┘
+                                │
+                      ┌─────────▼─────────┐
+                      │ Report Generator  │
+                      │   (PDF / CSV)     │
+                      └───────────────────┘
 
-## 4. Technology Stack
+Investigation stages
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Data Analysis & Visualization** | Pandas, NumPy, Matplotlib, Seaborn |
-| **Machine Learning** | Scikit-learn (`IsolationForest`, `StandardScaler`, `train_test_split`, metrics) |
-| **Generative AI & Orchestration** | LangChain, LangGraph, Pydantic, Groq API (`langchain-groq`), Google Gemini API (`langchain-google-genai`) |
-| **RAG & Vector Store** | ChromaDB, Hugging Face `sentence-transformers` (`all-MiniLM-L6-v2`), PyPDF, LangChain Text Splitters |
-| **Frontend & Export** | Streamlit, FPDF2, python-dotenv |
-
----
-
-## 5. System Architecture
-
-```text
-+-------------------------------------------------------------------------+
-|                   Streamlit Dark-Navy SOC Dashboard (app.py)            |
-+-------------------------------------------------------------------------+
-       |                        |                         |
-       v                        v                         v
-+---------------+      +------------------+      +--------------------+
-| Data & ML     |      | RAG Pipeline     |      | LangGraph Workflow |
-| Pipeline      |      | (rag_pipeline.py)|      | (6 Stages)         |
-+---------------+      +------------------+      +--------------------+
-| data_loader   |      | PyPDF Extraction |      | 1. Validate CSV    |
-| preprocessing |      | Text Splitter    |      | 2. Traffic Stats   |
-| net_analyzer  |      | MiniLM-L6-v2     |      | 3. IsolationForest |
-| anomaly_det   |      | ChromaDB Store   |      | 4. RAG Retrieval   |
-| visualizations|      | Cited Retrieval  |      | 5. LLM / Fallback  |
-+---------------+      +------------------+      | 6. PDF/CSV Report  |
-                                                 +--------------------+
-```
-
----
-
-## 6. RAG Workflow
-
-1. **Document Ingestion:** PDFs in `data/knowledge_base/` or uploaded via UI are parsed page-by-page using `pypdf.PdfReader` so page numbers are preserved in metadata.
-2. **Chunking:** `RecursiveCharacterTextSplitter` splits pages into overlapping chunks (`chunk_size=800`, `chunk_overlap=150`).
-3. **Embedding:** `sentence-transformers/all-MiniLM-L6-v2` encodes chunks into normalized 384-dimensional vectors.
-4. **Vector Storage & Retrieval:** ChromaDB (`vectorstore/`) stores vectors using cosine distance. At query time, top-K matching passages are returned with filename, page number, and similarity score.
-5. **Grounded Synthesis:** Retrieved passages are injected alongside network telemetry and ML anomaly results into the LLM prompt with strict citation rules.
-
----
-
-## 7. Machine Learning Methodology
-
-- **Preprocessing:** Column alias mapping, duplicate removal, timestamp parsing, median imputation for missing numeric values, and feature engineering (`bytes_per_packet`, `bytes_per_second`, `packets_per_second`, `is_well_known_port`).
-- **Feature Matrix:** Numeric flow features + `log1p`-transformed heavy-tailed volume features + one-hot encoded `protocol`, scaled with `StandardScaler`.
-- **Model:** `IsolationForest` isolates rare combinations of flow volume, rate, duration, and ports. Raw `decision_function` scores are inverted and min-max scaled into an interpretable `[0.0, 1.0]` `anomaly_score`.
-- **Evaluation:** When a dataset contains a `label` column (such as `data/sample_network_logs.csv`), the module runs a 70/30 stratified `train_test_split` and reports Accuracy, Precision, Recall, F1 Score, and Confusion Matrix.
-
----
-
-## 8. Project Structure
-
-```text
+Dataset validation
+Network traffic analysis
+Anomaly detection
+Threat intelligence retrieval
+LLM-based explanation
+Incident report generation
+🔎 RAG Workflow
+PDF upload → PyPDF text extraction → LangChain text splitter (chunks)
+          → sentence-transformers embeddings → ChromaDB vector store
+User question → query embedding → semantic similarity search (top-k)
+          → retrieved passages + analysis context → LLM
+          → answer with source citations (document name + page)
+🤖 Machine Learning Methodology
+Algorithm: Isolation Forest (unsupervised anomaly detection). It isolates observations by random splits; points that are isolated in fewer splits receive a more anomalous score.
+Features: Numeric flow attributes such as ports, packet count, byte count and duration (plus encoded protocol where applicable).
+Preprocessing: Missing-value handling, type validation, duplicate cleanup and scaling where required.
+Output: Per-flow anomaly score and an anomaly flag based on the configured contamination level.
+Evaluation: Train/test split and evaluation metrics are applied where labels are available (for example on the synthetic dataset).
+Interpretation: Scores indicate statistical unusualness, not malicious intent. Legitimate but rare behavior (backups, scans by admins, new services) can also be flagged.
+📁 Project Structure
 cyber/
-├── app.py
+├── app.py                      # Streamlit entry point
 ├── requirements.txt
 ├── .env.example
 ├── README.md
 ├── config/
-│   └── settings.py
+│   └── settings.py             # App & environment configuration
 ├── data/
-│   ├── sample_network_logs.csv
-│   └── knowledge_base/
-│       └── cybersecurity_threat_intelligence_guide.pdf
+│   ├── sample_network_logs.csv # Synthetic network flow dataset
+│   └── knowledge_base/         # Sample cybersecurity documents
 ├── modules/
 │   ├── data_loader.py
 │   ├── data_preprocessing.py
@@ -115,69 +136,87 @@ cyber/
 ├── utils/
 │   ├── helpers.py
 │   └── validators.py
-├── vectorstore/
-└── reports/
-```
+├── vectorstore/                # ChromaDB persistence
+└── reports/                    # Generated incident reports
+⚙️ Installation
 
----
+Prerequisites: Python 3.10+ and pip (Git optional).
 
-## 9. Installation & API Key Configuration
+bash
+# 1. Clone the repository
+git clone https://github.com/<your-username>/<your-repo>.git
+cd <your-repo>
 
-### Step 1: Clone or Open the `cybersentinel-ai` Folder
-```bash
-git clone https://github.com/phalgunsharma-design/cybersentinel-ai.git
-cd cybersentinel-ai
-```
+# 2. Create and activate a virtual environment
+python -m venv venv
 
-### Step 2: Create a Virtual Environment (Recommended)
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
-```
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
 
-### Step 3: Install Dependencies
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
-```
+🔑 API Key Configuration
 
-### Step 4: Configure API Keys
-Copy `.env.example` to `.env` and add your Groq or Gemini API key:
-```bash
-cp .env.example .env
-```
-Edit `.env`:
-```env
+The app supports Groq or Google Gemini as the LLM provider.
+
+Copy the example file:
+bash
+cp .env.example .env        # Windows: copy .env.example .env
+Add your key(s) to .env:
+env
 GROQ_API_KEY=your_groq_api_key
 GOOGLE_API_KEY=your_gemini_api_key
-```
-> **Note:** If no API key is provided, all non-LLM features (log analysis, Isolation Forest, charts, ChromaDB semantic retrieval, and deterministic incident reports) continue working in **Offline Analytical Mode**. You can also enter a session-only API key in the Streamlit sidebar.
+Choose your provider inside the app.
 
----
+🔒 Never commit .env. Make sure it is listed in .gitignore.
 
-## 10. How to Run the Application
+If no key is set, the app shows a setup message and all non-LLM features (log analysis, anomaly detection, dashboard, document retrieval, report export) continue to work.
 
-```bash
+▶️ Running the Application
+bash
 streamlit run app.py
-```
-Then open the local URL printed by Streamlit (typically `http://localhost:8501`) in your browser.
 
----
+Open the URL shown in the terminal (usually http://localhost:8501).
 
-## 11. Sample Screenshots
+In VS Code: open the project folder → open the integrated terminal (Ctrl + ~) → activate the virtual environment → run the command above.
 
-> Add screenshots of your running dashboard here after launching `streamlit run app.py`:
-- **Overview Dashboard:** KPI cards, protocol distribution, traffic volume over time, and anomaly score distribution.
-- **Anomaly Detection:** Isolation Forest tuning controls, evaluation metrics, and flagged flow triage queue.
-- **AI Cybersecurity Chatbot & Incident Reports:** Grounded Q&A with document/page citations and exported PDF report preview.
+🧪 Testing the Features
+CSV upload & preprocessing — Go to Network Log Analyzer, upload data/sample_network_logs.csv, and review the preview, validation messages and summary statistics.
+Anomaly detection — Open Anomaly Detection, run the model, and check flagged flows and the score distribution.
+Dashboard charts — Open Overview Dashboard to view protocol, traffic-over-time and source/destination charts.
+Knowledge base (RAG) — In Threat Intelligence Knowledge Base, upload a PDF (or the sample document in data/knowledge_base/), then run a search and confirm document/page citations appear.
+Chatbot — With an API key set, ask for example: "What unusual traffic patterns were identified?" or "What defensive investigation steps should an analyst consider?"
+Incident report — Open Incident Reports, generate a report, and export it as PDF and CSV from the reports/ folder.
+🖼️ Screenshots
 
----
+Add your screenshots to a screenshots/ folder and update the paths below.
 
-## 12. Future Enhancements
+Overview Dashboard	Anomaly Detection
+Dashboard	Anomaly
+Knowledge Base (RAG)	AI Chatbot
+RAG	Chatbot
+Incident Report
+Report
+⚠️ Limitations
+Trained and demonstrated on a small synthetic dataset; results do not represent real-world detection performance.
+Isolation Forest is unsupervised and can produce false positives and false negatives.
+LLM outputs depend on the retrieved context and the chosen model and should be reviewed by a human analyst.
+Not a replacement for a production SIEM/IDS.
+🚀 Future Enhancements
+Support for real flow formats (NetFlow, IPFIX, Zeek, PCAP-derived features)
+Additional models (Autoencoders, One-Class SVM, LOF) and model comparison
+Threat-intel feed integration (e.g., MITRE ATT&CK mapping)
+Real-time / streaming log analysis
+User authentication and role-based access
+Alerting and ticketing integrations
+Dockerization and cloud deployment
+Improved evaluation with labeled public datasets (e.g., CIC-IDS)
+📜 License & Disclaimer
 
-- Support for PCAP-to-flow conversion via `scapy` or `pyshark` on authorized lab captures.
-- Time-window baseline drift comparison across multiple uploaded log batches.
-- Integration with MITRE ATT&CK STIX/TAXII open defensive knowledge feeds.
-- Multi-model ensemble scoring (Isolation Forest + Local Outlier Factor).
+Released under the MIT License (add a LICENSE file to your repo).
+
+This project is for educational and defensive research purposes only. All sample data is fictional. The authors are not responsible for misuse.
+
+⭐ If you found this project useful, consider giving it a star!
